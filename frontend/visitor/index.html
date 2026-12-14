@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Scanner</title>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Local Three.js importmap: zero CDN, works completely offline -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three/build/three.module.js",
+          "three/addons/": "/vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body class="mode-idle">
+    <div class="stage-spot" aria-hidden="true"></div>
+    <div id="canvasWrap"><canvas id="sceneCanvas"></canvas></div>
+
+    <header class="banner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">3D Scanner</span>
+        <span class="live-dot" id="liveDot" aria-hidden="true"></span>
+      </div>
+      <div class="stats-wrap">
+        <div class="stat s-blue" id="anglePill"><span class="stat-label">Plate</span><span class="stat-value">0°</span></div>
+        <div class="stat s-green" id="pointsPill"><span class="stat-label">Points</span><span class="stat-value">0</span></div>
+        <div class="stat s-pink" id="progressPill"><span class="stat-label">Progress</span><span class="stat-value">0%</span></div>
+      </div>
+    </header>
+
+    <!-- Scanning: what is happening + what each camera has seen -->
+    <section class="scan-dock">
+      <div class="scan-say">
+        <div class="subtitle" id="statusText">Ready. Place an object on the clear plate.</div>
+        <div class="scan-progress" aria-hidden="true"><div id="scanProgressFill"></div></div>
+      </div>
+      <aside class="cam-legend" id="camLegend">
+        <div class="cam-card c1"><span class="cam-dot"></span><span class="cam-name">Top camera</span><span class="cam-count" id="camCount1">0</span></div>
+        <div class="cam-card c2"><span class="cam-dot"></span><span class="cam-name">Side camera</span><span class="cam-count" id="camCount2">0</span></div>
+        <div class="cam-card c3"><span class="cam-dot"></span><span class="cam-name">Bottom camera</span><span class="cam-count" id="camCount3">0</span></div>
+      </aside>
+    </section>
+
+    <!-- Idle: invitation + quiz -->
+    <section class="idle-overlay" id="idleOverlay">
+      <div class="hero">
+        <h1>Watch objects turn into 3D, one dot at a time.</h1>
+        <p class="hero-sub">Every dot is a real measurement, made where a laser line touches the object.</p>
+        <ol class="how-steps">
+          <li class="h-blue"><strong>Lasers measure</strong><span>Three laser lines trace the top, sides and base.</span></li>
+          <li class="h-green"><strong>AI fills the gaps</strong><span>Photos let AI build the parts the lasers missed.</span></li>
+          <li class="h-orange"><strong>Ready to print</strong><span>Fixed to its true size and saved for 3D printing.</span></li>
+        </ol>
+      </div>
+
+      <div class="quiz-card">
+        <div class="quiz-top">
+          <div class="qr-frame"><img id="quizQrImg" src="/api/quiz/qr.png" alt="QR code for the quiz" /></div>
+          <div>
+            <h2>Unlock a 3D print!</h2>
+            <p>8 questions, 20 seconds each. Get them all right to book a print slot.</p>
+          </div>
+        </div>
+        <div class="quiz-url">Wi-Fi <strong>Scanner3D</strong> · <span id="quizUrlText">http://192.168.4.2:8000/quiz</span></div>
+        <h3>Top scores</h3>
+        <div class="leaderboard" id="leaderboardList">
+          <div class="empty-msg">No scores yet. Be the first to get 8 out of 8!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section class="result-overlay hidden" id="resultOverlay">
+      <div class="result-header">
+        <div>
+          <div class="result-title" id="resultTitle">Scan result</div>
+          <div class="result-dims" id="resultDims">-- × -- × -- mm</div>
+        </div>
+        <div class="result-badge" id="resultBadge">True-size STL ready</div>
+      </div>
+      <div class="split-labels">
+        <div class="split-card r-blue">
+          <h3>Laser only</h3>
+          <p id="laserColDesc">Exact millimetres, with small gaps where no laser reached.</p>
+        </div>
+        <div class="split-card r-purple">
+          <h3>AI only</h3>
+          <p id="aiColDesc">A complete shape from photos, but the size is a guess.</p>
+        </div>
+        <div class="split-card r-green">
+          <h3>Both together</h3>
+          <p id="combinedColDesc">The complete shape, fixed to the laser's real size.</p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="visitor.js"></script>
+  </body>
+</html>

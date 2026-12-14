@@ -1,0 +1,162 @@
+{
+  "project_name": "TriScan 3D Scanner",
+  "hardware": {
+    "wifi_ssid": "Scanner3D",
+    "wifi_password": "scan12345",
+    "controller_ip": "192.168.4.1",
+    "controller_port": 80,
+    "laptop_scanner_ip": "192.168.4.2",
+    "http_timeout_s": 8.0,
+    "step_timeout_s": 25.0,
+    "capture_retries": 3,
+    "retry_delay_s": 0.4,
+    "settle_ms": 500,
+    "halfsteps_per_plate_rev": 48761.90476190476,
+    "lights_active_high": true,
+    "api_secret": "triscan-local-key",
+    "cameras": [
+      {
+        "id": 1,
+        "name": "top",
+        "ip": "192.168.4.11",
+        "elevation_deg": 38.0,
+        "azimuth_deg": 0.0,
+        "board_face": "up",
+        "laser_scan_axis": "row",
+        "color_rgb": [
+          86,
+          176,
+          255
+        ],
+        "image_upside_down": false
+      },
+      {
+        "id": 2,
+        "name": "side",
+        "ip": "192.168.4.12",
+        "elevation_deg": 0.0,
+        "azimuth_deg": 120.0,
+        "board_face": "up",
+        "laser_scan_axis": "row",
+        "color_rgb": [
+          96,
+          224,
+          150
+        ],
+        "standing_board_first_row_height_mm": 35.0,
+        "image_upside_down": false
+      },
+      {
+        "id": 3,
+        "name": "bottom",
+        "ip": "192.168.4.13",
+        "elevation_deg": -32.0,
+        "azimuth_deg": 240.0,
+        "board_face": "down",
+        "laser_scan_axis": "row",
+        "color_rgb": [
+          255,
+          192,
+          86
+        ],
+        "board": {
+          "board_cols": 7,
+          "board_rows": 5,
+          "square_size_mm": 12.0,
+          "board_thickness_mm": 0.2
+        },
+        "image_upside_down": false
+      }
+    ]
+  },
+  "scan": {
+    "full_step_deg": 2.0,
+    "quick_step_deg": 4.0,
+    "photo_step_deg": 15.0,
+    "exposure_settle_s": 2.0,
+    "capture_dark_default": true,
+    "turntable_radius_mm": 125.0,
+    "max_radius_mm": 115.0,
+    "max_height_mm": 180.0,
+    "min_z_mm": -0.5,
+    "acrylic_thickness_mm": 5.0
+  },
+  "calibration": {
+    "board_cols": 9,
+    "board_rows": 6,
+    "square_size_mm": 25.0,
+    "board_thickness_mm": 3.0,
+    "spacer_heights_mm": [
+      0.0,
+      25.0,
+      50.0
+    ],
+    "turntable_step_deg": 15.0,
+    "min_intrinsics_images": 10,
+    "laser_diff_threshold": 25,
+    "laser_red_only_threshold": 150,
+    "laser_min_pixels": 20,
+    "standing_board_first_row_height_mm": 35.0
+  },
+  "processing": {
+    "live_preview": true,
+    "live_preview_stride": 3,
+    "laser_diff_threshold": 20,
+    "laser_red_only_threshold": 145,
+    "laser_min_strength": 15.0,
+    "mask_dilate_px": 14,
+    "sam2_model": "sam2_t.pt",
+    "sam2_box_frac": [
+      0.15,
+      0.08,
+      0.85,
+      0.92
+    ],
+    "outlier_nb_neighbors": 20,
+    "outlier_std_ratio": 2.0,
+    "keyframes_target_count": 12,
+    "keyframes_min_count": 8,
+    "keyframes_max_count": 16,
+    "ai_space_id": "JeffreyXiang/TRELLIS",
+    "ai_fallback_space_id": "stabilityai/TripoSR",
+    "ai_timeout_s": 240,
+    "icp_voxel_mm": 2.0,
+    "icp_max_correspondence_mm": 10.0,
+    "icp_sample_points": 4000,
+    "ai_min_fitness": 0.3,
+    "ai_max_rmse_mm": 5.0,
+    "ai_max_scale_diff_frac": 0.15,
+    "point_batch_size": 400
+  },
+  "paths": {
+    "scans_dir": "scans",
+    "calib_dir": "calib",
+    "sample_ply": "sample_data/demo_cube.ply"
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "demo_step_delay_s": 0.05,
+    "internet_check_host": "1.1.1.1",
+    "internet_check_port": 443,
+    "internet_check_timeout_s": 2.5,
+    "trusted_ips": [
+      "127.0.0.1",
+      "10.0.0.2"
+    ]
+  },
+  "kiosk": {
+    "exit_pin": "1234",
+    "apps_to_close": [
+      "chrome.exe",
+      "onedrive.exe",
+      "teams.exe",
+      "discord.exe"
+    ],
+    "high_priority": true,
+    "quiz_win_score": null,
+    "quiz_question_count": 8,
+    "quiz_seconds_per_question": 20,
+    "demo_mode_default": false
+  }
+}

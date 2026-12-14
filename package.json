@@ -1,0 +1,15 @@
+{
+  "name": "triscan-3d-scanner",
+  "version": "1.0.0",
+  "description": "Dual-display kiosk app for the TriScan 3-camera laser + AI 3D scanner",
+  "main": "dev_server.mjs",
+  "scripts": {
+    "dev": "node dev_server.mjs",
+    "build": "node --check dev_server.mjs",
+    "lint": "node --check dev_server.mjs",
+    "start": "node dev_server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.168.0"
+  }
+}

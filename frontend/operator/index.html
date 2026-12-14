@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Scanner · Operator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- ================= Sidebar ================= -->
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="logo-mark" aria-hidden="true"><span class="laser-dot" id="headerLaserDot"></span></span>
+          <div>
+            <div class="logo-name">3D Scanner</div>
+            <div class="logo-sub">Operator</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Sections">
+          <button class="nav-item active" data-view="scan">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg>Scan
+          </button>
+          <button class="nav-item" data-view="calibrate">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>Calibrate
+          </button>
+          <button class="nav-item" data-view="build">
+            <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Build model
+          </button>
+          <button class="nav-item" data-view="results">
+            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Saved scans
+          </button>
+          <button class="nav-item" data-view="system">
+            <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0114 0M8.5 12a3.5 3.5 0 017 0"/><circle cx="12" cy="16" r="1.5"/></svg>System
+          </button>
+        </nav>
+
+        <div class="side-block">
+          <div class="side-title">Hardware</div>
+          <div class="health-list">
+            <span class="status-item" id="healthCtrl">Controller: --</span>
+            <span class="status-item" id="healthCam1">Cam 1 (Top): --</span>
+            <span class="status-item" id="healthCam2">Cam 2 (Side): --</span>
+            <span class="status-item" id="healthCam3">Cam 3 (Bottom): --</span>
+          </div>
+        </div>
+
+        <div class="side-foot">
+          <label class="toggle">
+            <input type="checkbox" id="demoToggle" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span>Demo mode</span>
+          </label>
+          <button id="btnOpenPinModal" class="btn btn-quiet btn-block">Exit kiosk</button>
+        </div>
+      </aside>
+
+      <!-- ================= Main ================= -->
+      <div class="main">
+        <header class="topbar">
+          <h1 id="viewTitle">Scan</h1>
+          <div class="top-right">
+            <span class="badge" id="wsBadge">WS: connecting</span>
+            <span class="metric" id="cpuRamMetric">CPU: --% | RAM: --%</span>
+            <span class="metric" id="chargerMetric">Power: --</span>
+            <button id="btnRefreshAll" class="btn btn-quiet">Refresh</button>
+            <button id="btnReopenVisitor" class="btn btn-quiet">Visitor screen</button>
+          </div>
+        </header>
+
+        <div class="views">
+          <!-- ---------- SCAN ---------- -->
+          <section class="view active" data-view="scan">
+            <div class="scan-grid">
+              <div class="card feeds">
+                <div class="card-head">
+                  <h2>Live cameras</h2>
+                  <button id="btnCaptureThumbs" class="btn btn-quiet btn-sm">Take test photos</button>
+                </div>
+                <div class="thumbs">
+                  <figure class="thumb c1"><img id="thumb1" alt="Top camera" /><figcaption><i></i>Top <span>+38°</span></figcaption></figure>
+                  <figure class="thumb c2"><img id="thumb2" alt="Side camera" /><figcaption><i></i>Side <span>0°</span></figcaption></figure>
+                  <figure class="thumb c3"><img id="thumb3" alt="Bottom camera" /><figcaption><i></i>Bottom <span>−32°</span></figcaption></figure>
+                </div>
+                <div class="manual">
+                  <div class="seg">
+                    <span class="seg-label">Lights</span>
+                    <button class="chip" id="btnLightsOn">On</button>
+                    <button class="chip" id="btnLightsOff">Off</button>
+                  </div>
+                  <div class="seg">
+                    <span class="seg-label">Laser</span>
+                    <button class="chip laser c1" id="btnLaser1">1</button>
+                    <button class="chip laser c2" id="btnLaser2">2</button>
+                    <button class="chip laser c3" id="btnLaser3">3</button>
+                    <button class="chip" id="btnLasersOff">Off</button>
+                  </div>
+                  <div class="seg">
+                    <span class="seg-label">Plate</span>
+                    <button class="chip" id="btnStep2">+2°</button>
+                    <button class="chip" id="btnStep45">+45°</button>
+                    <button class="chip" id="btnZero">Zero</button>
+                    <button class="chip" id="btnRelease">Release</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card control">
+                <div class="dial-wrap">
+                  <svg class="dial" viewBox="-160 -152 320 250" role="img" aria-label="Turntable angle and active laser">
+                    <defs>
+                      <radialGradient id="plateGrad" r="0.7">
+                        <stop offset="0" stop-color="#1c2735"/>
+                        <stop offset="1" stop-color="#121a24"/>
+                      </radialGradient>
+                    </defs>
+                    <circle class="dial-plate" r="96"/>
+                    <circle class="dial-ring" r="112"/>
+                    <g class="dial-cam c1" id="dialCam1" transform="rotate(0)">
+                      <line class="dial-beam" x1="0" y1="-104" x2="0" y2="-58"/>
+                      <circle cy="-112" r="9"/>
+                    </g>
+                    <g class="dial-cam c2" id="dialCam2" transform="rotate(120)">
+                      <line class="dial-beam" x1="0" y1="-104" x2="0" y2="-58"/>
+                      <circle cy="-112" r="9"/>
+                    </g>
+                    <g class="dial-cam c3" id="dialCam3" transform="rotate(240)">
+                      <line class="dial-beam" x1="0" y1="-104" x2="0" y2="-58"/>
+                      <circle cy="-112" r="9"/>
+                    </g>
+                    <text class="dial-label" x="0" y="-136">Top</text>
+                    <text class="dial-label" x="112" y="78" text-anchor="start">Side</text>
+                    <text class="dial-label" x="-112" y="78" text-anchor="end">Bottom</text>
+                    <g id="dialHand" class="dial-hand">
+                      <path d="M0 -88 L5 -74 L-5 -74 Z"/>
+                    </g>
+                    <text class="dial-read" id="dialRead" y="10">0°</text>
+                    <text class="dial-cap" y="34" id="angleDisplay">Angle: 0.0°</text>
+                  </svg>
+                </div>
+
+                <div class="field">
+                  <label for="scanNameInput">Object name</label>
+                  <input type="text" id="scanNameInput" placeholder="cube_50mm" />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="scanModeSelect">Detail</label>
+                    <select id="scanModeSelect">
+                      <option value="full">Full · 2° steps</option>
+                      <option value="quick">Quick · 4° steps</option>
+                    </select>
+                  </div>
+                  <label class="check">
+                    <input type="checkbox" id="darkFramesCheck" checked />
+                    <span>Dark frames</span>
+                  </label>
+                </div>
+
+                <button id="btnStartScan" class="btn btn-start">Start scan</button>
+                <div class="btn-pair">
+                  <button id="btnPauseScan" class="btn btn-quiet">Pause</button>
+                  <button id="btnStopScan" class="btn btn-danger">Stop</button>
+                </div>
+
+                <div class="progress">
+                  <div class="progress-meta">
+                    <span id="progressText">Idle</span>
+                    <span id="etaText">ETA: --</span>
+                  </div>
+                  <div class="progress-bar"><div id="progressFill"></div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ---------- CALIBRATE ---------- -->
+          <section class="view" data-view="calibrate">
+            <div class="card">
+              <div class="card-head">
+                <h2>Which camera?</h2>
+                <select id="calibCamSelect" class="wide-select">
+                  <option value="1">Cam 1 · Top · big board flat, face up</option>
+                  <option value="2">Cam 2 · Side · big board standing</option>
+                  <option value="3">Cam 3 · Bottom · small board, face down</option>
+                </select>
+              </div>
+              <ol class="calib-steps" id="calibInstruction">
+                <li class="step-card">
+                  <div class="step-num">1</div>
+                  <h3>Lens</h3>
+                  <p>Hold the board at 15–20 different tilts and distances. Capture each one, then solve.</p>
+                  <div class="step-actions">
+                    <button id="btnCalibIntCap" class="btn btn-quiet">Capture board</button>
+                    <button id="btnCalibIntSolve" class="btn btn-primary">Solve lens</button>
+                  </div>
+                </li>
+                <li class="step-card">
+                  <div class="step-num">2</div>
+                  <h3>Turntable</h3>
+                  <p>Place the board as listed for this camera. The plate sweeps round in 15° steps.</p>
+                  <div class="step-actions">
+                    <button id="btnCalibTurntable" class="btn btn-primary">Run sweep</button>
+                  </div>
+                </li>
+                <li class="step-card">
+                  <div class="step-num">3</div>
+                  <h3>Laser</h3>
+                  <p>Put the board in the laser line at 3 heights. Capture each one, then solve.</p>
+                  <div class="step-actions">
+                    <button id="btnCalibLaserCap" class="btn btn-laser">Capture laser</button>
+                    <button id="btnCalibLaserSolve" class="btn btn-primary">Solve plane</button>
+                  </div>
+                </li>
+              </ol>
+              <p class="note">Cam 3 uses the small board. Print it with <code>python -m scanner.make_board --cam 3</code></p>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Calibration status</h2></div>
+              <div class="calib-table" id="calibStatusTable">Loading…</div>
+            </div>
+          </section>
+
+          <!-- ---------- BUILD ---------- -->
+          <section class="view" data-view="build">
+            <div class="card">
+              <div class="card-head">
+                <h2>Turn a scan into a model</h2>
+                <select id="procScanSelect" class="wide-select" aria-label="Scan"></select>
+              </div>
+              <ol class="pipeline">
+                <li>
+                  <span class="pipe-num">1</span>
+                  <h3>Cut out object</h3>
+                  <p>SAM 2 removes the plate and background.</p>
+                  <button id="btnProcMask" class="btn btn-quiet">Run</button>
+                </li>
+                <li>
+                  <span class="pipe-num">2</span>
+                  <h3>Laser points</h3>
+                  <p>Triangulate the laser lines into millimetres.</p>
+                  <button id="btnProcLaser" class="btn btn-quiet">Run</button>
+                </li>
+                <li>
+                  <span class="pipe-num">3</span>
+                  <h3>Key photos</h3>
+                  <p>Pick the best 8–16 photos for the AI.</p>
+                  <button id="btnProcKeyframes" class="btn btn-quiet">Run</button>
+                </li>
+                <li class="pipe-main">
+                  <span class="pipe-num">4</span>
+                  <h3>AI and merge</h3>
+                  <p>Build the full shape and fit it to the laser size.</p>
+                  <button id="btnProcAI" class="btn btn-primary">Run AI and merge</button>
+                </li>
+              </ol>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>If the AI isn't available</h2></div>
+              <div class="fallback">
+                <div class="fallback-item">
+                  <div>
+                    <h3>Laser only</h3>
+                    <p>Make an accurate STL from the laser points alone. Works offline.</p>
+                  </div>
+                  <button id="btnProcLaserOnly" class="btn btn-quiet">Make laser-only STL</button>
+                </div>
+                <div class="fallback-item">
+                  <div>
+                    <h3>Mesh from Colab</h3>
+                    <p>Import an .obj, .glb, .stl or .ply made in the backup notebook.</p>
+                    <input type="file" id="importAiFile" accept=".obj,.glb,.stl,.ply" />
+                  </div>
+                  <button id="btnImportAi" class="btn btn-quiet">Import and merge</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ---------- RESULTS ---------- -->
+          <section class="view" data-view="results">
+            <div class="card">
+              <div class="card-head">
+                <h2>Saved scans</h2>
+                <button id="btnVisitorIdle" class="btn btn-quiet btn-sm">Visitor screen to idle</button>
+              </div>
+              <div class="results-list" id="resultsList">No scans yet.</div>
+            </div>
+          </section>
+
+          <!-- ---------- SYSTEM ---------- -->
+          <section class="view" data-view="system">
+            <div class="sys-grid">
+              <div class="card">
+                <div class="card-head">
+                  <h2>Network</h2>
+                  <button id="btnCheckNetwork" class="btn btn-quiet btn-sm">Check again</button>
+                </div>
+                <div class="net-grid" id="networkSummary">
+                  <div>Scanner Wi-Fi: checking…</div>
+                  <div>Internet: checking…</div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h2>Before doors open</h2></div>
+                <ul class="checklist" id="startupChecklist">
+                  <li>Charger plugged in</li>
+                  <li>High performance power plan</li>
+                  <li>Windows Update paused</li>
+                  <li>Focus Assist on</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Log stays visible on every page -->
+        <section class="log">
+          <div class="log-head">
+            <span>Activity</span>
+            <button id="btnClearLog" class="btn btn-quiet btn-sm">Clear</button>
+          </div>
+          <div class="log-box" id="logBox" role="log" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+
+    <div id="pinModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+      <div class="modal-box">
+        <h3 id="pinTitle">Exit kiosk</h3>
+        <p>Enter the team PIN to close the app.</p>
+        <input type="password" id="pinInput" maxlength="8" inputmode="numeric" placeholder="••••" />
+        <p id="pinError" class="error-text"></p>
+        <div class="modal-actions">
+          <button id="btnPinCancel" class="btn btn-quiet">Cancel</button>
+          <button id="btnPinConfirm" class="btn btn-danger">Exit app</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="nav.js"></script>
+    <script src="operator.js"></script>
+  </body>
+</html>

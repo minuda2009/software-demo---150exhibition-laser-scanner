@@ -1,0 +1,23 @@
+{
+  "scan_name": "demo_cube",
+  "ai_used": true,
+  "laser_size_mm": [
+    50.0,
+    50.0,
+    50.0
+  ],
+  "final_size_mm": [
+    50.0,
+    50.0,
+    50.0
+  ],
+  "ai_only_size_mm": [
+    61.0,
+    61.0,
+    61.0
+  ],
+  "icp_fitness": 0.992,
+  "fit_error_mm": 0.42,
+  "final_stl": "/app/applet/scans/demo_cube/final.stl",
+  "final_ply": "/app/applet/scans/demo_cube/final.ply"
+}
